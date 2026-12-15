@@ -1,8 +1,0 @@
-"use strict";
-const $=id=>document.getElementById(id), key="vivan-dispatch-checklist-v1", boxes=[...document.querySelectorAll("[data-task]")];
-function day(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
-let currentDay=day();
-function render(){const n=boxes.filter(b=>b.checked).length;$("count").textContent=n+" / "+boxes.length;$("progress").value=n;}
-function load(){currentDay=day();let data={};try{const v=JSON.parse(localStorage.getItem(key)||"null");if(v?.day===currentDay&&v.tasks&&typeof v.tasks==="object")data=v.tasks;}catch{$("storageStatus").textContent="Local storage unavailable; progress may not persist.";}boxes.forEach(b=>b.checked=data[b.dataset.task]===true);$("today").textContent=new Intl.DateTimeFormat(undefined,{dateStyle:"medium"}).format(new Date());render();}
-function save(){if(day()!==currentDay){load();return;}try{localStorage.setItem(key,JSON.stringify({day:currentDay,tasks:Object.fromEntries(boxes.map(b=>[b.dataset.task,b.checked]))}));$("storageStatus").textContent="Progress is saved on this browser only.";}catch{$("storageStatus").textContent="Could not save progress locally.";}render();}
-boxes.forEach(b=>b.addEventListener("change",save));$("reset").addEventListener("click",()=>{if(confirm("Reset today's checklist?")){boxes.forEach(b=>b.checked=false);save();}});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&day()!==currentDay)load();});setInterval(()=>{if(day()!==currentDay)load();},60000);load();
