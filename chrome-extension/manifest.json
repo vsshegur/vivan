@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Vivan Traders Dispatch Navigator",
+  "version": "1.0.0",
+  "description": "Open Seller Hub and receive optional daily dispatch reminders.",
+  "permissions": [
+    "alarms",
+    "storage",
+    "notifications"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Vivan Traders Dispatch"
+  }
+}

@@ -1,0 +1,7 @@
+const slots=["first","second"];
+function valid(t){return typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t);}
+function next(t){const [h,m]=t.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);if(d.getTime()<=Date.now())d.setDate(d.getDate()+1);return d.getTime();}
+async function schedule(){const s=await chrome.storage.local.get({enabled:false,first:"12:10",second:"12:25"});for(const k of slots){await chrome.alarms.clear("vivan-"+k);if(s.enabled&&valid(s[k]))await chrome.alarms.create("vivan-"+k,{when:next(s[k])});}}
+chrome.runtime.onInstalled.addListener(()=>schedule());chrome.runtime.onStartup.addListener(()=>schedule());
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(msg.type!=="setReminders")return false;(async()=>{if(msg.enabled&&(!valid(msg.first)||!valid(msg.second)))throw Error("Invalid reminder time");await chrome.storage.local.set({enabled:Boolean(msg.enabled),...(valid(msg.first)?{first:msg.first}:{}),...(valid(msg.second)?{second:msg.second}:{})});await schedule();return {ok:true};})().then(reply,e=>reply({ok:false,error:e.message}));return true;});
+chrome.alarms.onAlarm.addListener(async alarm=>{if(!slots.some(k=>alarm.name==="vivan-"+k))return;const s=await chrome.storage.local.get({enabled:false});if(!s.enabled)return;await schedule();await chrome.notifications.create({type:"basic",iconUrl:"icon128.png",title:"Vivan Traders",message:"Dispatch reminder: open Flipkart Seller Hub and review To Dispatch."});});

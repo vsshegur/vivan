@@ -1,0 +1,5 @@
+const $=id=>document.getElementById(id);
+async function show(){const s=await chrome.storage.local.get({first:"12:10",second:"12:25",enabled:false});$("first").value=s.first;$("second").value=s.second;$("status").textContent=s.enabled?"Daily reminders enabled":"Daily reminders stopped";}
+$("open").onclick=()=>chrome.tabs.create({url:"https://seller.flipkart.com/"});
+async function change(enabled){const first=$("first").value,second=$("second").value;if(enabled&&(!first||!second)){$("status").textContent="Select both times.";return;}try{const r=await chrome.runtime.sendMessage({type:"setReminders",enabled,first,second});if(!r?.ok)throw Error(r?.error||"Update failed");await show();}catch(e){$("status").textContent=e.message;}}
+$("start").onclick=()=>change(true);$("stop").onclick=()=>change(false);show().catch(e=>$("status").textContent=e.message);
